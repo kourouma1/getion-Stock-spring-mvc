@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>org.springframework.boot</groupId>
+		<artifactId>spring-boot-starter-parent</artifactId>
+		<version>3.2.4</version>
+		<relativePath/> <!-- cherche le parent dans le dépôt Maven -->
+	</parent>
+
+	<groupId>com.example</groupId>
+	<artifactId>geststock</artifactId>
+	<version>0.0.1-SNAPSHOT</version>
+	<name>geststock</name>
+	<description>Application de Gestion de Stock - Spring Boot + Thymeleaf + PostgreSQL</description>
+
+	<properties>
+		<!-- Version Java utilisée pour la compilation -->
+		<java.version>21</java.version>
+	</properties>
+
+	<dependencies>
+
+		<!-- ============================================================ -->
+		<!-- SPRING BOOT STARTERS (dépendances socles de Spring Boot)     -->
+		<!-- ============================================================ -->
+
+		<!-- Spring MVC : requêtes HTTP, controllers, vues -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-web</artifactId>
+		</dependency>
+
+		<!-- Spring Data JPA : accès à la base de données via Hibernate -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-data-jpa</artifactId>
+		</dependency>
+
+		<!-- Spring Security : authentification et autorisation -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security</artifactId>
+		</dependency>
+
+		<!-- Thymeleaf : moteur de templates HTML côté serveur -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-thymeleaf</artifactId>
+		</dependency>
+
+		<!-- Validation des données (annotations @NotNull, @Size, etc.) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-validation</artifactId>
+		</dependency>
+
+		<!-- ============================================================ -->
+		<!-- INTÉGRATIONS THYMELEAF                                       -->
+		<!-- ============================================================ -->
+
+		<!-- Intégration Thymeleaf + Spring Security (sec:authorize, etc.) -->
+		<dependency>
+			<groupId>org.thymeleaf.extras</groupId>
+			<artifactId>thymeleaf-extras-springsecurity6</artifactId>
+		</dependency>
+
+		<!-- ============================================================ -->
+		<!-- BASE DE DONNÉES                                               -->
+		<!-- ============================================================ -->
+
+		<!-- Driver JDBC PostgreSQL (runtime uniquement, pas besoin en compilation) -->
+		<dependency>
+			<groupId>org.postgresql</groupId>
+			<artifactId>postgresql</artifactId>
+			<scope>runtime</scope>
+		</dependency>
+
+		<!-- ============================================================ -->
+		<!-- OUTILS DE DÉVELOPPEMENT                                      -->
+		<!-- ============================================================ -->
+
+		<!-- Lombok : génère automatiquement getters, setters, constructeurs -->
+
+		<dependency>
+			<groupId>org.projectlombok</groupId>
+			<artifactId>lombok</artifactId>
+			<version>1.18.34</version>
+			<scope>provided</scope>
+		</dependency>
+
+		<!-- DevTools : rechargement automatique en développement -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-devtools</artifactId>
+			<scope>runtime</scope>
+			<optional>true</optional>
+		</dependency>
+
+		<!-- ============================================================ -->
+		<!-- TESTS                                                        -->
+		<!-- ============================================================ -->
+
+		<!-- Spring Boot Test : JUnit 5, Mockito, etc. -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+
+		<!-- Test Spring Security -->
+		<dependency>
+			<groupId>org.springframework.security</groupId>
+			<artifactId>spring-security-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+
+	</dependencies>
+
+	<build>
+		<plugins>
+			<!-- Plugin Maven pour la compilation Java avec le support de Lombok -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-compiler-plugin</artifactId>
+				<configuration>
+					<annotationProcessorPaths>
+						<path>
+							<groupId>org.projectlombok</groupId>
+							<artifactId>lombok</artifactId>
+						</path>
+					</annotationProcessorPaths>
+				</configuration>
+			</plugin>
+
+			<!-- Plugin Spring Boot Maven pour construire l'application exécutable -->
+			<plugin>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-maven-plugin</artifactId>
+				<configuration>
+					<!-- Lombok est exclu du JAR final car il n'est utile qu'à la compilation -->
+					<excludes>
+						<exclude>
+							<groupId>org.projectlombok</groupId>
+							<artifactId>lombok</artifactId>
+						</exclude>
+					</excludes>
+				</configuration>
+			</plugin>
+		</plugins>
+	</build>
+
+</project>

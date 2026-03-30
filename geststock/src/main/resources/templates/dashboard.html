@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head}">
+    <title>Tableau de Bord</title>
+</head>
+<body th:replace="~{layout :: body(~{::content}, 'Tableau de bord', 'Vue générale du stock')}">
+
+<th:block th:fragment="content">
+
+    <!-- KPI Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 flex items-center gap-4 hover:shadow-lg hover:shadow-gray-200/30 transition-all duration-300 group">
+            <div class="w-12 h-12 bg-primary-100 rounded-xl flex items-center justify-center flex-shrink-0 group-hover:bg-primary-500 transition-colors duration-300">
+                <i class="fas fa-box text-primary-600 text-lg group-hover:text-black transition-colors duration-300"></i>
+            </div>
+            <div>
+                <p class="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-0.5">Total Produits</p>
+                <p class="text-2xl font-black text-black" th:text="${totalProduits}">0</p>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 flex items-center gap-4 hover:shadow-lg hover:shadow-gray-200/30 transition-all duration-300 group">
+            <div class="w-12 h-12 bg-gray-100 rounded-xl flex items-center justify-center flex-shrink-0 group-hover:bg-black transition-colors duration-300">
+                <i class="fas fa-tags text-gray-500 text-lg group-hover:text-primary-500 transition-colors duration-300"></i>
+            </div>
+            <div>
+                <p class="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-0.5">Catégories</p>
+                <p class="text-2xl font-black text-black" th:text="${totalCategories}">0</p>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 flex items-center gap-4 hover:shadow-lg hover:shadow-gray-200/30 transition-all duration-300 group">
+            <div class="w-12 h-12 bg-primary-100 rounded-xl flex items-center justify-center flex-shrink-0 group-hover:bg-primary-500 transition-colors duration-300">
+                <i class="fas fa-truck text-primary-600 text-lg group-hover:text-black transition-colors duration-300"></i>
+            </div>
+            <div>
+                <p class="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-0.5">Fournisseurs</p>
+                <p class="text-2xl font-black text-black" th:text="${totalFournisseurs}">0</p>
+            </div>
+        </div>
+
+        <div th:classappend="${nombreAlertes > 0 ? 'border-primary-500 bg-primary-50' : 'bg-white border-gray-100'}"
+             class="rounded-2xl p-5 shadow-sm border flex items-center gap-4 hover:shadow-lg transition-all duration-300 group">
+            <div class="w-12 h-12 bg-black rounded-xl flex items-center justify-center flex-shrink-0 group-hover:bg-red-600 transition-colors duration-300">
+                <i class="fas fa-exclamation-triangle text-primary-500 text-lg group-hover:text-white transition-colors duration-300"></i>
+            </div>
+            <div>
+                <p class="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-0.5">Alertes Stock</p>
+                <p th:classappend="${nombreAlertes > 0 ? 'text-black' : 'text-black'}"
+                   class="text-2xl font-black" th:text="${nombreAlertes}">0</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Produits en alerte -->
+    <div th:if="${!produitsAlerte.isEmpty()}" class="mb-8">
+        <div class="bg-white rounded-2xl shadow-sm border border-primary-500/20 overflow-hidden">
+                    <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-primary-50/50">
+                <div class="flex items-center gap-4">
+                    <div class="w-2 h-6 bg-red-600 rounded-full"></div>
+                    <h3 class="font-black text-black uppercase tracking-tight">Focus : Alertes Critiques</h3>
+                    <span class="bg-red-600 text-white text-[10px] font-black px-2.5 py-1 rounded-lg uppercase"
+                          th:text="|${produitsAlerte.size()} produits|">0</span>
+                </div>
+                <a th:href="@{/mouvements/nouveau}"
+                   class="text-xs bg-black hover:bg-primary-600 hover:text-black text-white px-5 py-2.5 rounded-xl transition-all duration-300 font-bold uppercase tracking-widest">
+                    <i class="fas fa-plus mr-2"></i>Réapprovisionner
+                </a>
+            </div>
+            <div class="divide-y divide-gray-50 px-4">
+                <div th:each="produit : ${produitsAlerte}"
+                     class="px-3 py-3.5 flex items-center justify-between hover:bg-gray-50/50 rounded-xl transition-all duration-200">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-gray-100 rounded-xl flex items-center justify-center font-bold text-gray-400 text-xs" 
+                             th:text="${#strings.length(produit.nom) > 0 ? #strings.substring(produit.nom,0,1) : 'P'}">P</div>
+                        <div>
+                            <p class="text-xs font-bold text-black" th:text="${produit.nom}">Produit</p>
+                            <p class="text-[9px] font-bold text-gray-400 uppercase tracking-widest">REF : <span class="text-primary-600" th:text="${produit.reference}">-</span></p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-6">
+                        <div class="text-right">
+                            <p class="text-[8px] font-bold text-gray-400 uppercase tracking-widest mb-0.5">Stock</p>
+                            <div class="flex items-center justify-end gap-1.5">
+                                <span class="w-1.5 h-1.5 bg-red-600 rounded-full animate-pulse"></span>
+                                <p class="font-black text-red-600 text-xl" th:text="${produit.quantiteStock}">0</p>
+                            </div>
+                        </div>
+                        <div class="text-right border-l border-gray-100 pl-6">
+                            <p class="text-[8px] font-bold text-gray-400 uppercase tracking-widest mb-0.5">Seuil</p>
+                            <p class="text-gray-900 font-bold text-xs" th:text="${produit.seuilAlerte}">5</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Derniers mouvements -->
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <div class="w-1.5 h-5 bg-primary-500 rounded-full"></div>
+                <h3 class="text-sm font-black text-black uppercase tracking-tight">Historique d'Activité</h3>
+            </div>
+            <a th:href="@{/mouvements}" class="text-[10px] font-black text-primary-600 hover:text-black uppercase tracking-widest transition-colors flex items-center gap-2">
+                Voir l'historique complet <i class="fas fa-chevron-right text-[8px]"></i>
+            </a>
+        </div>
+
+        <div th:if="${!derniersMouvements.isEmpty()}" class="p-4">
+            <table class="w-full">
+                <thead>
+                    <tr class="text-left border-b border-gray-50">
+                        <th class="px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">Produit</th>
+                        <th class="px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">Flux</th>
+                        <th class="px-6 py-4 text-right text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">Volume</th>
+                        <th class="px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">Motif</th>
+                        <th class="px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">Horodatage</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-50">
+                    <tr th:each="m : ${derniersMouvements}" class="group hover:bg-gray-50/80 transition-all duration-200">
+                        <td class="px-4 py-3">
+                            <p class="text-xs font-bold text-black group-hover:text-primary-600 transition-colors" th:text="${m.produit.nom}">-</p>
+                        </td>
+                        <td class="px-4 py-3">
+                            <span th:if="${m.type.toString() == 'ENTREE'}"
+                                  class="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-green-500/10 text-green-700 text-[9px] font-black rounded-md uppercase border border-green-500/20">
+                                <i class="fas fa-caret-down"></i> Entrée
+                            </span>
+                            <span th:if="${m.type.toString() == 'SORTIE'}"
+                                  class="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-red-500/10 text-red-700 text-[9px] font-black rounded-md uppercase border border-red-500/20">
+                                <i class="fas fa-caret-up"></i> Sortie
+                            </span>
+                        </td>
+                        <td class="px-4 py-3 text-right">
+                            <span th:classappend="${m.type.toString() == 'ENTREE'} ? 'text-green-600' : 'text-red-600'"
+                                  class="font-black text-base" th:text="${m.quantite}">0</span>
+                        </td>
+                        <td class="px-4 py-3">
+                            <p class="text-[11px] font-medium text-gray-500 truncate max-w-[200px]" th:text="${m.motif ?: '-'}">-</p>
+                        </td>
+                        <td class="px-4 py-3">
+                            <p class="text-[9px] font-bold text-gray-400 tracking-tighter"
+                               th:text="${#temporals.format(m.dateMouvement, 'dd MMM yyyy HH:mm')}">-</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div th:if="${derniersMouvements.isEmpty()}" class="px-8 py-20 text-center">
+            <div class="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-6 border border-gray-100">
+                <i class="fas fa-stream text-gray-200 text-3xl"></i>
+            </div>
+            <p class="text-gray-400 font-bold uppercase tracking-widest text-xs">Aucune activité enregistrée</p>
+            <a th:href="@{/mouvements/nouveau}"
+               class="mt-6 inline-flex items-center gap-3 bg-black hover:bg-primary-500 hover:text-black text-white text-[10px] font-black px-6 py-3 rounded-xl uppercase tracking-widest transition-all">
+                <i class="fas fa-plus"></i> Créer le premier flux
+            </a>
+        </div>
+    </div>
+
+
+</th:block>
+</body>
+</html>

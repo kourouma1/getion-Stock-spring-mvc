@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"><title>Nouveau Mouvement</title></head>
+<body th:replace="~{layout :: body(~{::content}, 'Enregistrer un Mouvement', 'Entrée ou sortie de stock')}">
+<th:block th:fragment="content">
+
+    <div class="max-w-3xl mx-auto">
+        <div class="bg-white rounded-3xl shadow-xl shadow-black/5 border border-gray-100 overflow-hidden">
+
+            <div class="px-8 py-6 border-b border-gray-50 bg-gray-50/50 flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 bg-black rounded-xl flex items-center justify-center shadow-lg shadow-black/20">
+                        <i class="fas fa-sync-alt text-primary-500 text-lg"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-black text-black tracking-tight uppercase italic">Flux de Stock</h2>
+                        <p class="text-[9px] font-black uppercase tracking-[0.2em] text-gray-400">Ajustement de l'inventaire</p>
+                    </div>
+                </div>
+            </div>
+
+            <form th:action="@{/mouvements/sauvegarder}" th:object="${mouvement}" method="post" class="px-8 py-8 space-y-8">
+
+                <!-- Sélection du Produit -->
+                <div>
+                    <label for="produit" class="block text-[9px] font-black text-gray-400 uppercase tracking-[0.2em] mb-3 ml-1">
+                        Article <span class="text-red-500">*</span>
+                    </label>
+                    <div class="relative">
+                        <select id="produit" name="produit.id" required
+                                class="w-full border border-gray-100 bg-gray-50 rounded-xl px-4 py-3 text-sm font-bold text-black focus:outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all appearance-none cursor-pointer">
+                            <option value="">— Sélectionner un article —</option>
+                            <option th:each="p : ${produits}"
+                                    th:value="${p.id}"
+                                    th:text="${p.nom + ' (Réf: ' + p.reference + ') — Global: ' + p.quantiteStock + ' ' + (p.unite ?: 'pcs')}"
+                                    th:classappend="${p.enAlerteStock} ? 'text-red-600 font-black' : ''">
+                            </option>
+                        </select>
+                        <i class="fas fa-chevron-down absolute right-5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"></i>
+                    </div>
+                    <p th:if="${#fields.hasErrors('produit')}" th:errors="*{produit}" class="mt-2 text-[11px] font-bold text-red-600 uppercase tracking-tight ml-2"></p>
+                </div>
+
+                <!-- Type de Mouvement -->
+                <div>
+                    <label class="block text-[9px] font-black text-gray-400 uppercase tracking-[0.2em] mb-3 ml-1">
+                        Opération <span class="text-red-500">*</span>
+                    </label>
+                    <div class="grid grid-cols-2 gap-4">
+                        <label class="relative cursor-pointer group">
+                            <input type="radio" name="type" value="ENTREE" required class="sr-only peer">
+                            <div class="flex flex-col items-center gap-3 p-6 border border-gray-100 bg-gray-50 rounded-2xl
+                                        peer-checked:border-green-500 peer-checked:bg-green-50/50 peer-checked:ring-4 peer-checked:ring-green-500/10 transition-all duration-300">
+                                <div class="w-12 h-12 bg-white rounded-xl shadow-sm flex items-center justify-center group-hover:scale-110 transition-transform">
+                                    <i class="fas fa-plus-circle text-green-500 text-2xl"></i>
+                                </div>
+                                <div class="text-center">
+                                    <p class="font-black text-black tracking-widest text-[10px]">ENTRÉE</p>
+                                </div>
+                            </div>
+                        </label>
+                        <label class="relative cursor-pointer group">
+                            <input type="radio" name="type" value="SORTIE" required class="sr-only peer">
+                            <div class="flex flex-col items-center gap-3 p-6 border border-gray-100 bg-gray-50 rounded-2xl
+                                        peer-checked:border-red-600 peer-checked:bg-red-50/50 peer-checked:ring-4 peer-checked:ring-red-600/10 transition-all duration-300">
+                                <div class="w-12 h-12 bg-white rounded-xl shadow-sm flex items-center justify-center group-hover:scale-110 transition-transform">
+                                    <i class="fas fa-minus-circle text-red-600 text-2xl"></i>
+                                </div>
+                                <div class="text-center">
+                                    <p class="font-black text-black tracking-widest text-[10px]">SORTIE</p>
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Quantité & Motif -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="md:col-span-1">
+                        <label for="quantite" class="block text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-4 ml-1">
+                            Volume <span class="text-red-500">*</span>
+                        </label>
+                        <input type="number" id="quantite" th:field="*{quantite}" placeholder="1" min="1" required
+                               class="w-full border border-gray-100 bg-gray-50 rounded-2xl px-5 py-6 text-2xl font-black text-black focus:outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all">
+                        <p th:if="${#fields.hasErrors('quantite')}" th:errors="*{quantite}" class="mt-2 text-[11px] font-bold text-red-600 uppercase tracking-tight ml-2"></p>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label for="motif" class="block text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-4 ml-1">Notes Transférées</label>
+                        <textarea id="motif" th:field="*{motif}" rows="1"
+                                  placeholder="Justificatif, N° BL, Client..."
+                                  class="w-full border border-gray-100 bg-gray-50 rounded-2xl px-5 py-6 text-sm font-bold text-black focus:outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all resize-none h-[88px]"></textarea>
+                    </div>
+                </div>
+
+                <!-- Erreur métier -->
+                <div th:if="${erreurMessage}"
+                     class="flex items-start gap-4 p-5 bg-black text-white rounded-2xl shadow-xl shadow-black/20 border-l-4 border-red-600">
+                    <i class="fas fa-ban text-red-600 text-2xl mt-1"></i>
+                    <div>
+                        <p class="text-xs font-black uppercase tracking-[0.2em] text-red-600">Blocage Système</p>
+                        <p th:text="${erreurMessage}" class="font-bold text-gray-300 mt-1 italic"></p>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex flex-col sm:flex-row items-center gap-3 pt-8 border-t border-gray-50">
+                    <button type="submit"
+                            class="w-full sm:w-auto flex items-center justify-center gap-2 bg-primary-500 hover:bg-black hover:text-white text-black px-8 py-3.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all duration-300 shadow-xl shadow-primary-500/10">
+                        <i class="fas fa-bolt text-base"></i> Exécuter
+                    </button>
+                    <a th:href="@{/mouvements}"
+                       class="w-full sm:w-auto flex items-center justify-center gap-2 bg-gray-100 hover:bg-black text-gray-500 hover:text-white px-8 py-3.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all duration-300">
+                        <i class="fas fa-times"></i> Annuler
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</th:block>
+</body>
+</html>

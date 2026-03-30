@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"><title th:text="${titre}">Catégorie</title></head>
+<body th:replace="~{layout :: body(~{::content}, ${titre}, 'Remplir le formulaire ci-dessous')}">
+<th:block th:fragment="content">
+
+    <!-- Carte formulaire -->
+    <div class="max-w-3xl mx-auto">
+        <div class="bg-white rounded-3xl shadow-xl shadow-black/5 border border-gray-100 overflow-hidden">
+
+            <!-- En-tête -->
+            <div class="px-8 py-6 border-b border-gray-50 bg-gray-50/50 flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 bg-black rounded-xl flex items-center justify-center shadow-lg shadow-black/20">
+                        <i class="fas fa-tag text-primary-500 text-lg"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-black text-black tracking-tight uppercase" th:text="${titre}">Formulaire</h2>
+                        <p class="text-[9px] font-black uppercase tracking-[0.2em] text-gray-400">Classification & Organisation</p>
+                    </div>
+                </div>
+            </div>
+
+            <form th:action="@{/categories/sauvegarder}" th:object="${categorie}" method="post" class="px-8 py-8 space-y-6">
+
+                <input type="hidden" th:field="*{id}">
+
+                <!-- Champ Nom -->
+                <div>
+                    <label for="nom" class="block text-[9px] font-black text-gray-400 uppercase tracking-[0.2em] mb-2 ml-1">
+                        Nom de la catégorie <span class="text-red-500">*</span>
+                    </label>
+                    <input type="text"
+                           id="nom"
+                           th:field="*{nom}"
+                           placeholder="Ex: Électronique..."
+                           th:classappend="${#fields.hasErrors('nom')} ? 'border-red-300 bg-red-50/30' : 'border-gray-100 bg-gray-50'"
+                           class="w-full border rounded-xl px-4 py-3 text-sm font-bold text-black focus:outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all">
+                    <p th:if="${#fields.hasErrors('nom')}" th:errors="*{nom}"
+                       class="mt-2 text-[11px] font-bold text-red-600 uppercase tracking-tight ml-2">
+                    </p>
+                </div>
+
+                <!-- Champ Description -->
+                <div>
+                    <label for="description" class="block text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-2.5 ml-1">
+                        Description courte
+                    </label>
+                    <textarea id="description"
+                              th:field="*{description}"
+                              rows="4"
+                              placeholder="Spécifiez l'usage ou le périmètre de cette catégorie..."
+                              th:classappend="${#fields.hasErrors('description')} ? 'border-red-300 bg-red-50/30' : 'border-gray-100 bg-gray-50'"
+                              class="w-full border rounded-2xl px-5 py-4 text-sm font-bold text-black focus:outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all resize-none placeholder:italic"></textarea>
+                    <div class="flex items-center justify-between mt-2 px-2">
+                        <p th:if="${#fields.hasErrors('description')}" th:errors="*{description}" class="text-[11px] font-bold text-red-600"></p>
+                        <p class="text-[10px] font-bold text-gray-300 uppercase tracking-widest ml-auto">Max 500 caract.</p>
+                    </div>
+                </div>
+
+                <!-- Erreur métier -->
+                <div th:if="${erreurMessage}"
+                     class="flex items-center gap-4 p-5 bg-red-600 text-white rounded-2xl shadow-lg shadow-red-600/20">
+                    <i class="fas fa-exclamation-triangle text-xl"></i>
+                    <span class="text-xs font-black uppercase tracking-widest" th:text="${erreurMessage}"></span>
+                </div>
+
+                <!-- Boutons d'action -->
+                <div class="flex flex-col sm:flex-row items-center gap-3 pt-6 border-t border-gray-50">
+                    <button type="submit"
+                            class="w-full sm:w-auto flex items-center justify-center gap-2 bg-primary-500 hover:bg-black hover:text-white text-black px-8 py-3.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all duration-300 shadow-xl shadow-primary-500/10">
+                        <i class="fas fa-check-circle text-base"></i> Enregistrer
+                    </button>
+                    <a th:href="@{/categories}"
+                       class="w-full sm:w-auto flex items-center justify-center gap-2 bg-gray-100 hover:bg-black text-gray-500 hover:text-white px-8 py-3.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all duration-300">
+                        <i class="fas fa-times"></i> Rejeter
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</th:block>
+</body>
+</html>

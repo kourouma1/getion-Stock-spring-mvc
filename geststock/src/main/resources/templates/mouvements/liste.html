@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"><title>Mouvements de Stock</title></head>
+<body th:replace="~{layout :: body(~{::content}, 'Mouvements de Stock', 'Historique des entrées et sorties')}">
+<th:block th:fragment="content">
+
+    <!-- En-tête section -->
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-8 bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
+        <div class="flex items-center gap-3">
+            <div th:if="${produit != null}" class="flex items-center gap-2">
+                <a th:href="@{/mouvements}" class="w-8 h-8 flex items-center justify-center bg-gray-50 hover:bg-black text-gray-400 hover:text-primary-500 rounded-lg transition-all">
+                    <i class="fas fa-arrow-left text-xs"></i>
+                </a>
+                <div>
+                    <p class="text-[9px] font-black text-gray-400 uppercase tracking-widest leading-none">Produit</p>
+                    <p class="text-base font-black text-black" th:text="${produit.nom}">-</p>
+                </div>
+            </div>
+            <div th:if="${produit == null}">
+                <p class="text-lg font-black text-black leading-none mb-1 uppercase tracking-tight">Historique Global</p>
+                <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Suivi des flux de stock</p>
+            </div>
+        </div>
+
+        <a th:href="@{/mouvements/nouveau}"
+           class="flex items-center gap-2 bg-primary-500 hover:bg-black hover:text-white text-black px-5 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all duration-300 shadow-lg shadow-primary-500/10">
+            <i class="fas fa-exchange-alt text-base"></i> Nouveau Mouvement
+        </a>
+    </div>
+
+    <!-- Tableau -->
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div th:if="${!mouvements.isEmpty()}">
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead>
+                        <tr class="text-left border-b border-gray-50 bg-gray-50/50">
+                            <th class="px-6 py-4 text-[9px] font-black text-gray-400 uppercase tracking-[0.2em]">Article</th>
+                            <th class="px-4 py-4 text-center text-[9px] font-black text-gray-400 uppercase tracking-[0.2em]">Flux</th>
+                            <th class="px-4 py-4 text-right text-[9px] font-black text-gray-400 uppercase tracking-[0.2em]">Vol.</th>
+                            <th class="px-4 py-4 text-left text-[9px] font-black text-gray-400 uppercase tracking-[0.2em]">Motif</th>
+                            <th class="px-4 py-4 text-[9px] font-black text-gray-400 uppercase tracking-[0.2em]">Date</th>
+                            <th class="px-6 py-4 text-right text-[9px] font-black text-gray-400 uppercase tracking-[0.2em]">Par</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-50">
+                        <tr th:each="mouvement : ${mouvements}"
+                            class="group hover:bg-gray-50/80 transition-all duration-200 text-xs text-gray-600">
+                            <td class="px-6 py-3.5">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-8 h-8 bg-gray-100 rounded-lg flex items-center justify-center text-gray-400 group-hover:bg-black group-hover:text-primary-500 transition-colors">
+                                        <i class="fas fa-box text-[10px]"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-bold text-black" th:text="${mouvement.produit.nom}">-</p>
+                                        <p class="text-[9px] font-bold text-gray-400 uppercase tracking-widest" th:text="${mouvement.produit.reference}">-</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-4 py-3.5 text-center">
+                                <span th:if="${mouvement.type.name() == 'ENTREE'}"
+                                      class="inline-flex items-center gap-1.5 px-2 py-0.5 bg-green-500/10 text-green-700 text-[9px] font-black rounded border border-green-500/20 uppercase">
+                                     ENTRÉE
+                                </span>
+                                <span th:if="${mouvement.type.name() == 'SORTIE'}"
+                                      class="inline-flex items-center gap-1.5 px-2 py-0.5 bg-red-600 text-white text-[9px] font-black rounded uppercase border border-red-700">
+                                     SORTIE
+                                </span>
+                            </td>
+                            <td class="px-4 py-3.5 text-right">
+                                <span th:classappend="${mouvement.type.name() == 'ENTREE'} ? 'text-green-600' : 'text-red-600'"
+                                      class="text-base font-black">
+                                    <span th:text="${mouvement.type.name() == 'ENTREE'} ? '+' : '-'"></span><span th:text="${mouvement.quantite}">0</span>
+                                </span>
+                            </td>
+                            <td class="px-4 py-3.5">
+                                <p class="text-[10px] font-bold text-gray-500 max-w-[150px] truncate italic" th:text="${mouvement.motif ?: 'N/A'}">—</p>
+                            </td>
+                            <td class="px-4 py-3.5 whitespace-nowrap">
+                                <p class="text-[10px] font-black text-black" th:text="${#temporals.format(mouvement.dateMouvement, 'dd/MM/yy')}">-</p>
+                                <p class="text-[9px] font-bold text-gray-400" th:text="${#temporals.format(mouvement.dateMouvement, 'HH:mm')}">-</p>
+                            </td>
+                            <td class="px-6 py-3.5 text-right">
+                                <span class="bg-gray-100 text-gray-500 text-[9px] font-black px-2 py-0.5 rounded uppercase border border-gray-200"
+                                      th:text="${mouvement.utilisateurCreateur ?: 'Admin'}">Admin</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div th:if="${mouvements.isEmpty()}" class="px-8 py-24 text-center">
+            <div class="w-24 h-24 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-6 border border-gray-100 shadow-inner">
+                <i class="fas fa-history text-gray-200 text-4xl"></i>
+            </div>
+            <p class="text-gray-400 font-bold uppercase tracking-[0.2em] text-sm mb-6">Historique vide</p>
+            <a th:href="@{/mouvements/nouveau}" class="inline-flex items-center gap-3 bg-black hover:bg-primary-500 text-white hover:text-black px-8 py-4 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all shadow-xl">
+                <i class="fas fa-plus"></i> Enregistrer un Flux
+            </a>
+        </div>
+    </div>
+
+
+</th:block>
+</body>
+</html>

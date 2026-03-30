@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"><title th:text="${titre}">Fournisseur</title></head>
+<body th:replace="~{layout :: body(~{::content}, ${titre}, 'Remplir le formulaire ci-dessous')}">
+<th:block th:fragment="content">
+
+    <div class="max-w-3xl mx-auto">
+        <div class="bg-white rounded-3xl shadow-xl shadow-black/5 border border-gray-100 overflow-hidden">
+            
+            <div class="px-8 py-6 border-b border-gray-50 bg-gray-50/50 flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 bg-black rounded-xl flex items-center justify-center shadow-lg shadow-black/20">
+                        <i class="fas fa-truck-loading text-primary-500 text-lg"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-black text-black tracking-tight uppercase" th:text="${titre}">Formulaire</h2>
+                        <p class="text-[9px] font-black uppercase tracking-[0.2em] text-gray-400">Collaboration & Partenariat</p>
+                    </div>
+                </div>
+            </div>
+
+            <form th:action="@{/fournisseurs/sauvegarder}" th:object="${fournisseur}" method="post" class="px-8 py-8 space-y-6">
+                <input type="hidden" th:field="*{id}">
+
+                <!-- Nom -->
+                <div>
+                    <label for="nom" class="block text-[9px] font-black text-gray-400 uppercase tracking-[0.2em] mb-2 ml-1">Raison Sociale <span class="text-red-500">*</span></label>
+                    <input type="text" id="nom" th:field="*{nom}" placeholder="Nom de l'entreprise..."
+                           th:classappend="${#fields.hasErrors('nom')} ? 'border-red-300 bg-red-50/30' : 'border-gray-100 bg-gray-50'"
+                           class="w-full border rounded-xl px-4 py-3 text-sm font-bold text-black focus:outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all">
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Email -->
+                    <div>
+                        <label for="email" class="block text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-2.5 ml-1">Email Officiel</label>
+                        <div class="relative">
+                            <i class="fas fa-envelope absolute left-5 top-1/2 -translate-y-1/2 text-gray-300"></i>
+                            <input type="email" id="email" th:field="*{email}" placeholder="contact@fournisseur.com"
+                                   th:classappend="${#fields.hasErrors('email')} ? 'border-red-300 bg-red-50/30' : 'border-gray-100 bg-gray-50'"
+                                   class="w-full border rounded-2xl pl-12 pr-5 py-4 text-sm font-bold text-black focus:outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all">
+                        </div>
+                        <p th:if="${#fields.hasErrors('email')}" th:errors="*{email}" class="mt-2 text-[11px] font-bold text-red-600 uppercase tracking-tight ml-2"></p>
+                    </div>
+
+                    <!-- Téléphone -->
+                    <div>
+                        <label for="telephone" class="block text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-2.5 ml-1">Contact Téléphonique</label>
+                        <div class="relative">
+                            <i class="fas fa-phone absolute left-5 top-1/2 -translate-y-1/2 text-gray-300"></i>
+                            <input type="text" id="telephone" th:field="*{telephone}" placeholder="+XXX XX XX XX XX"
+                                   class="w-full border border-gray-100 bg-gray-50 rounded-2xl pl-12 pr-5 py-4 text-sm font-bold text-black focus:outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all">
+                        </div>
+                        <p th:if="${#fields.hasErrors('telephone')}" th:errors="*{telephone}" class="mt-2 text-[11px] font-bold text-red-600 uppercase tracking-tight ml-2"></p>
+                    </div>
+                </div>
+
+                <!-- Adresse -->
+                <div>
+                    <label for="adresse" class="block text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-2.5 ml-1">Siège Social / Adresse</label>
+                    <textarea id="adresse" th:field="*{adresse}" rows="3"
+                              placeholder="Localisation précise de l'entrepôt ou du bureau..."
+                              class="w-full border border-gray-100 bg-gray-50 rounded-2xl px-5 py-4 text-sm font-bold text-black focus:outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all resize-none"></textarea>
+                </div>
+
+                <!-- Erreur métier -->
+                <div th:if="${erreurMessage}" class="mt-6 flex items-center gap-4 p-5 bg-red-600 text-white rounded-2xl shadow-lg shadow-red-600/20">
+                    <i class="fas fa-exclamation-triangle text-xl"></i>
+                    <span class="text-xs font-black uppercase tracking-widest" th:text="${erreurMessage}"></span>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex flex-col sm:flex-row items-center gap-3 pt-6 border-t border-gray-50">
+                    <button type="submit" class="w-full sm:w-auto flex items-center justify-center gap-2 bg-primary-500 hover:bg-black hover:text-white text-black px-8 py-3.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all duration-300 shadow-xl shadow-primary-500/10">
+                        <i class="fas fa-check-circle text-base"></i> Enregistrer
+                    </button>
+                    <a th:href="@{/fournisseurs}" class="w-full sm:w-auto flex items-center justify-center gap-2 bg-gray-100 hover:bg-black text-gray-500 hover:text-white px-8 py-3.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all duration-300">
+                        <i class="fas fa-times"></i> Rejeter
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</th:block>
+</body>
+</html>
